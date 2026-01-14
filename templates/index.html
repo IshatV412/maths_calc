@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .welcome-screen, .quiz-screen, .results-screen {
+            display: none;
+        }
+
+        .welcome-screen.active, .quiz-screen.active, .results-screen.active {
+            display: block;
+        }
+
+        .welcome-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .question-number {
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-display {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 2.5em;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .score-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .score-summary h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .score-summary .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .question-text {
+                font-size: 1.8em;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen active">
+            <h1>🧮 Math Quiz</h1>
+            <div class="welcome-text">
+                <p>Welcome to the Math Quiz Challenge!</p>
+                <p>You will be asked 10 math questions involving addition, subtraction, multiplication, and division.</p>
+                <p>Answer each question as quickly as you can. Your time will be recorded.</p>
+                <p>Ready to test your mental math skills?</p>
+            </div>
+            <button class="btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-screen">
+            <div class="question-header">
+                <span class="question-number" id="questionNumber">Question 1 of 10</span>
+                <span class="timer" id="timer">0.0s</span>
+            </div>
+            <div class="question-display">
+                <div class="question-text" id="questionText">Loading...</div>
+                <input type="number" step="0.01" class="answer-input" id="answerInput" 
+                       placeholder="Enter your answer" onkeypress="handleKeyPress(event)">
+            </div>
+            <button class="btn submit-btn" onclick="submitAnswer()">Submit Answer</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-screen">
+            <h1>🎉 Quiz Complete!</h1>
+            <div class="score-summary">
+                <h2>Your Score</h2>
+                <div class="score" id="finalScore">0/10</div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalTime">0s</div>
+                        <div class="stat-label">Total Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgTime">0s</div>
+                        <div class="stat-label">Avg Time</div>
+                    </div>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn" style="margin-top: 30px;" onclick="location.reload()">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        let startTime;
+        let timerInterval;
+        let currentQuestion = null;
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                document.getElementById('timer').textContent = elapsed.toFixed(1) + 's';
+            }, 100);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            return (Date.now() - startTime) / 1000;
+        }
+
+        function showScreen(screenName) {
+            document.querySelectorAll('.welcome-screen, .quiz-screen, .results-screen').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`.${screenName}`).classList.add('active');
+        }
+
+        async function startQuiz() {
+            try {
+                const csrftoken = getCookie('csrftoken');
+                if (!csrftoken) {
+                    alert('CSRF token not found. Please refresh the page.');
+                    return;
+                }
+                
+                const response = await fetch('/api/start-quiz/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    currentQuestion = data.question;
+                    displayQuestion(data.question);
+                    showScreen('quiz-screen');
+                    startTimer();
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('Quiz start error:', error);
+                alert('Error starting quiz: ' + error.message);
+            }
+        }
+
+        function displayQuestion(question) {
+            document.getElementById('questionNumber').textContent = 
+                `Question ${question.question_number} of 10`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                submitAnswer();
+            }
+        }
+
+        async function submitAnswer() {
+            const answer = document.getElementById('answerInput').value;
+            if (!answer) {
+                alert('Please enter an answer');
+                return;
+            }
+
+            const timeTaken = stopTimer();
+
+            try {
+                const csrftoken = getCookie('csrftoken');
+                if (!csrftoken) {
+                    alert('CSRF token not found. Please refresh the page.');
+                    return;
+                }
+                
+                const response = await fetch('/api/submit-answer/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify({
+                        answer: answer,
+                        time_taken: timeTaken
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.quiz_complete) {
+                        displayResults(data.results);
+                    } else {
+                        currentQuestion = data.question;
+                        displayQuestion(data.question);
+                        startTimer();
+                    }
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('Submit answer error:', error);
+                alert('Error submitting answer: ' + error.message);
+                startTimer(); // Restart timer so user can try again
+            }
+        }
+
+        function displayResults(results) {
+            showScreen('results-screen');
+
+            // Calculate statistics
+            const correctCount = results.filter(r => r.is_correct).length;
+            const totalTime = results.reduce((sum, r) => sum + r.time_taken, 0);
+            const avgTime = totalTime / results.length;
+
+            // Display summary
+            document.getElementById('finalScore').textContent = `${correctCount}/10`;
+            document.getElementById('totalTime').textContent = totalTime.toFixed(1) + 's';
+            document.getElementById('avgTime').textContent = avgTime.toFixed(1) + 's';
+
+            // Display detailed results
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+
+            results.forEach(result => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${result.question_number}</td>
+                    <td>${result.question}</td>
+                    <td>${result.correct_answer}</td>
+                    <td>${result.user_answer}</td>
+                    <td class="${result.is_correct ? 'correct' : 'incorrect'}">
+                        ${result.is_correct ? '✓ Correct' : '✗ Incorrect'}
+                    </td>
+                    <td>${result.time_taken.toFixed(1)}s</td>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
