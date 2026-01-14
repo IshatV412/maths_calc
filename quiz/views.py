@@ -9,37 +9,41 @@ import json
 
 def generate_question(question_number):
     """Generate a math question based on the question number"""
+    # Ensure equal distribution of operations
     operations = ['addition', 'subtraction', 'multiplication', 'division']
-    operation = random.choice(operations)
+    # Distribute operations evenly: 1-3 addition, 4-6 subtraction, 7-8 multiplication, 9-10 division
+    operation_index = (question_number - 1) % 4
+    operation = operations[operation_index]
     
     if operation == 'addition':
-        # 3-4 digit numbers
-        num1 = random.randint(100, 9999)
-        num2 = random.randint(100, 9999)
+        # 2 digit numbers for easy mental math
+        num1 = random.randint(10, 99)
+        num2 = random.randint(10, 99)
         question = f"{num1} + {num2}"
         answer = num1 + num2
         
     elif operation == 'subtraction':
-        # 3-4 digit numbers, ensure positive result
-        num1 = random.randint(100, 9999)
-        num2 = random.randint(100, num1)
+        # 2 digit numbers, ensure positive result and easy mental math
+        num1 = random.randint(20, 99)
+        num2 = random.randint(10, num1 - 5)
         question = f"{num1} - {num2}"
         answer = num1 - num2
         
     elif operation == 'multiplication':
-        # 2-3 digit numbers for moderate difficulty
-        num1 = random.randint(10, 999)
-        num2 = random.randint(10, 99)
+        # Small numbers for easy mental calculation
+        num1 = random.randint(2, 15)
+        num2 = random.randint(2, 12)
         question = f"{num1} × {num2}"
         answer = num1 * num2
         
     else:  # division
-        # Generate numbers that may result in decimals
-        num2 = random.randint(10, 99)
-        # Create a dividend that might not divide evenly
-        num1 = random.randint(100, 999)
-        question = f"{num1} ÷ {num2}"
-        answer = round(num1 / num2, 2)
+        # Generate division that results in whole numbers or simple decimals
+        divisor = random.randint(2, 12)
+        # Create problems that divide evenly for simpler mental math
+        multiplier = random.randint(2, 15)
+        num1 = divisor * multiplier
+        question = f"{num1} ÷ {divisor}"
+        answer = num1 / divisor
     
     return {
         'question_number': question_number,
